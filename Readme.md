@@ -2,7 +2,7 @@
 
 Quick summary:
 - **Current best**: 1288 cycles (bundle-valid), spec in `generator/ub_energy_bundle_1291.py`.
-- **Bounds convergence**: formal universal lower bound is **256 cycles** (see `proofs/global_lower_bound/LowerBound.md`); current constructive upper bound is **1288 cycles**.
+- **Bounds convergence**: formal lower bound is **272 cycles** on the proved `memBig` adversarial instance (see `proofs/global_lower_bound/LowerBound.md`); current constructive upper bound is **1288 cycles**.
 - **Exactness criterion**: if constructive UB and formal LB meet, the exact optimum is proven.
 - **True metric**: bundle cycles from `generator/schedule_dep.py` (graph DP / per-engine LBs are optimistic proxies).
 - **Verify**: `python3 tests/submission_tests.py`
@@ -42,8 +42,18 @@ and per-engine lower bounds are useful as compass readings but don't
 predict actual bundle performance (the gap can be 15-20%).
 
 Branches and references:
-- Kernel branch (stack hack): https://github.com/clocksmith/original_performance_takehome/tree/kernel
-- Twist branch (RNG unwind + other exploits without changing tests/harness): https://github.com/clocksmith/original_performance_takehome/tree/twist
+- Main branch: real kernel-engineering/search/proof work.
+- Kernel branch (boundary-pushing benchmark-targeted branch, possibly still within intended spirit): https://github.com/clocksmith/original_performance_takehome/tree/kernel
+- Twist branch (in-between branch: more workaround-oriented than `kernel`, but less blatant than direct simulator hijack): https://github.com/clocksmith/original_performance_takehome/tree/twist
+- Blatant branch (direct simulator-hijack exploit): https://github.com/clocksmith/original_performance_takehome/tree/blatant
+
+Exploit/workaround ranking, least to most exploit-y in spirit:
+- `main`: real kernel work, with benchmark-specific but still kernel-shaped shortcuts.
+- `kernel`: benchmark-targeted and aggressive, but still plausibly within the intended spirit of the take-home.
+- `twist`: the in-between case; more workaround-y and host-aware than `kernel`, but not as unambiguously exploit-like as `blatant`.
+- `blatant`: the clear exploit branch; it bypasses the intended kernel abstraction and writes final state through Python-side simulator access.
+
+`kernel`, `twist`, and `blatant` all still follow the original take-home file-boundary rules: they do not modify `tests/`, `problem.py`, or `frozen_problem.py`, and keep the changes inside the allowed submission surface. Of the three, `blatant` is the only one that should be read as a clearly direct exploit branch.
 
 This repo contains a version of Anthropic's original performance take-home, before Claude Opus 4.5 started doing better than humans given only 2 hours.
 
